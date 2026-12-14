@@ -32,7 +32,10 @@ const (
 	transientBlacklistMaxLen = 1024
 )
 
-var hrefRegex = regexp.MustCompile(`href=["'](.*?)["']`)
+var (
+	hrefRegex            = regexp.MustCompile(`href=["'](.*?)["']`)
+	proxyFromEnvironment = http.ProxyFromEnvironment
+)
 
 // Crawler represents a web crawler that generates random HTTP traffic.
 type Crawler struct {
@@ -54,9 +57,19 @@ func NewCrawler(cfg *config.Config) *Crawler {
 func newSecureHTTPClient() *http.Client {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	// Proxies perform their own DNS resolution and can reach different networks
-	// than the local process. Disable them so the IP policy enforced by
-	// dialPublicAddr cannot be bypassed by proxy-side resolution.
-	transport.Proxy = nil
+	// than the local process. Fail closed when one is configured rather than
+	// silently bypassing it or allowing proxy-side resolution to bypass the
+	// IP policy enforced by dialPublicAddr.
+	transport.Proxy = func(req *http.Request) (*url.URL, error) {
+		proxyURL, err := proxyFromEnvironment(req)
+		if err != nil {
+			return nil, err
+		}
+		if proxyURL != nil {
+			return nil, fmt.Errorf("HTTP(S)_PROXY is unsupported because proxy-side DNS resolution cannot enforce the public-IP policy")
+		}
+		return nil, nil
+	}
 	transport.DialContext = dialPublicAddr
 
 	return &http.Client{

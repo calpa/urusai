@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -158,6 +159,24 @@ func TestRequestRejectsNonHTML(t *testing.T) {
 				t.Fatalf("content type %q unexpectedly accepted", contentType)
 			}
 		})
+	}
+}
+
+func TestSecureClientFailsClosedWhenProxyConfigured(t *testing.T) {
+	originalProxyFromEnvironment := proxyFromEnvironment
+	proxyFromEnvironment = func(req *http.Request) (*url.URL, error) {
+		return &url.URL{Scheme: "http", Host: "proxy.example:8080"}, nil
+	}
+	defer func() { proxyFromEnvironment = originalProxyFromEnvironment }()
+
+	client := newSecureHTTPClient()
+	req, err := http.NewRequest("GET", "http://urusai-proxy-test.invalid/", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxyURL, err := client.Transport.(*http.Transport).Proxy(req)
+	if err == nil {
+		t.Fatalf("expected proxy failure, got proxy URL %v", proxyURL)
 	}
 }
 
