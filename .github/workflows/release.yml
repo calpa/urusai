@@ -64,7 +64,7 @@ jobs:
             release/urusai-windows-amd64.zip
             release/SHA256SUMS
           draft: false
-          prerelease: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

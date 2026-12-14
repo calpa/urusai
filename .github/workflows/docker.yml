@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   docker:
+    # Pre-release tags get no Docker image; skipping beats a red cross on the tag.
+    if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
