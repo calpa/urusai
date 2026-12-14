@@ -172,3 +172,31 @@ func TestValidateDefaultConfig(t *testing.T) {
 		t.Fatalf("default config should be valid, got: %v", err)
 	}
 }
+
+func TestValidateRejectsInvalidRootURL(t *testing.T) {
+	tests := []struct {
+		name string
+		url  string
+	}{
+		{"unsupported scheme", "ftp://example.com"},
+		{"relative URL", "example.com"},
+		{"invalid port", "https://example.com:65536"},
+		{"userinfo", "https://user@example.com"},
+		{"empty URL", ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := &Config{
+				MaxDepth:   10,
+				MinSleep:   1,
+				MaxSleep:   5,
+				RootURLs:   []string{tt.url},
+				UserAgents: []string{"test-agent"},
+			}
+			if err := cfg.Validate(); err == nil {
+				t.Fatalf("expected error for invalid root URL %q", tt.url)
+			}
+		})
+	}
+}
