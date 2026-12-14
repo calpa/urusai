@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 
 
+## [Unreleased]
+
+### Security
+
+- **Outbound crawling policy** — Requests go only to public unicast addresses, for IPv4 and IPv6. A host name is resolved, checked and dialed in one step, which closes the DNS-rebinding route to internal services; redirects are checked the same way. A configured `HTTP_PROXY` or `HTTPS_PROXY` now fails closed, with a warning at start-up (PR #32)
+- **Release supply chain** — Workflow actions are pinned to commit SHAs and base images to digests, workflow permissions are explicit, the release tag is passed through an environment variable and validated, and the container runs as a non-root user (PR #33)
+
+### Changed
+
+- **Go 1.27** — `go.mod` and the release and Docker builds move off Go 1.22, which is out of support (PR #33)
+- **HTML pages only** — A response that is not `text/html` or `application/xhtml+xml`, or whose status is not 2xx, is an error and is not crawled (PR #32)
+- **Pacing** — Every attempt is followed by a pause; failures back off exponentially up to 10 minutes and honor `Retry-After` up to 15 minutes, so a broken or rate-limiting site is not flooded (PR #32)
+- **Ports allowed** — Root URLs and links may carry a port (PR #32)
+- **Worker-local links** — Each worker keeps its own links; the shared queue that could panic or mix links between workers is gone (PR #32)
+- **Pre-release tags** — Publish a GitHub pre-release and skip the Docker image instead of failing the build (PR #33)
+
+### Added
+
+- **CI on every pull request** — Formatting, `go vet` and `go test -race` run on each pull request and on pushes to `main` (PR #33)
+- **`SHA256SUMS`** — Each release carries checksums for its archives (PR #33)
+
 ## [1.1.1] - 2026-08-01
 
 ### Bug Fixes
@@ -32,3 +53,4 @@ All notable changes to this project will be documented in this file.
 
 [v1.1.0]: https://github.com/calpa/urusai/compare/v1.0.3...v1.1.0
 [v1.1.1]: https://github.com/calpa/urusai/compare/v1.1.0...v1.1.1
+[Unreleased]: https://github.com/calpa/urusai/compare/v1.1.1...HEAD
