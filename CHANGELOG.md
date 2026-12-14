@@ -53,3 +53,4 @@ All notable changes to this project will be documented in this file.
 
 [v1.1.0]: https://github.com/calpa/urusai/compare/v1.0.3...v1.1.0
 [v1.1.1]: https://github.com/calpa/urusai/compare/v1.1.0...v1.1.1
+[Unreleased]: https://github.com/calpa/urusai/compare/v1.1.1...HEAD
