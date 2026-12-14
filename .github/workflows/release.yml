@@ -5,18 +5,32 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.ref_name }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        # actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up Go
-        uses: actions/setup-go@v4
+        # actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.22'
+          go-version: '1.27'
           check-latest: true
+
+      - name: Validate release tag
+        run: |
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag: $VERSION"
+            exit 1
+          fi
 
       - name: Run tests
         run: go test -v ./...
@@ -24,25 +38,31 @@ jobs:
       - name: Build for all platforms
         run: |
           mkdir -p release
-          GOOS=darwin GOARCH=amd64 go build -ldflags "-s -w -X main.Version=${{ github.ref_name }}" -o urusai-macos-amd64
-          GOOS=darwin GOARCH=arm64 go build -ldflags "-s -w -X main.Version=${{ github.ref_name }}" -o urusai-macos-arm64
-          GOOS=linux GOARCH=amd64 go build -ldflags "-s -w -X main.Version=${{ github.ref_name }}" -o urusai-linux-amd64
-          GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -X main.Version=${{ github.ref_name }}" -o urusai-windows-amd64.exe
+          GOOS=darwin GOARCH=amd64 go build -ldflags "-s -w -X main.Version=$VERSION" -o urusai-macos-amd64
+          GOOS=darwin GOARCH=arm64 go build -ldflags "-s -w -X main.Version=$VERSION" -o urusai-macos-arm64
+          GOOS=linux GOARCH=amd64 go build -ldflags "-s -w -X main.Version=$VERSION" -o urusai-linux-amd64
+          GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -X main.Version=$VERSION" -o urusai-windows-amd64.exe
 
           tar -czf release/urusai-macos-amd64.tar.gz urusai-macos-amd64
           tar -czf release/urusai-macos-arm64.tar.gz urusai-macos-arm64
           tar -czf release/urusai-linux-amd64.tar.gz urusai-linux-amd64
           zip release/urusai-windows-amd64.zip urusai-windows-amd64.exe
+          (
+            cd release
+            sha256sum urusai-*.tar.gz urusai-*.zip > SHA256SUMS
+          )
 
       - name: Create Release
         id: create_release
-        uses: softprops/action-gh-release@v1
+        # softprops/action-gh-release@v3.0.6
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5
         with:
           files: |
             release/urusai-macos-amd64.tar.gz
             release/urusai-macos-arm64.tar.gz
             release/urusai-linux-amd64.tar.gz
             release/urusai-windows-amd64.zip
+            release/SHA256SUMS
           draft: false
           prerelease: false
           generate_release_notes: true
