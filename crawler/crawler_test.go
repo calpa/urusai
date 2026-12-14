@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -219,6 +221,26 @@ func TestRedirectPolicyRejectsNonPublicIPLiteral(t *testing.T) {
 	}
 	if err := client.CheckRedirect(publicReq, nil); err != nil {
 		t.Fatalf("public redirect unexpectedly rejected: %v", err)
+	}
+}
+
+func TestNewCrawlerWarnsWhenProxyConfigured(t *testing.T) {
+	originalProxyFromEnvironment := proxyFromEnvironment
+	proxyFromEnvironment = func(req *http.Request) (*url.URL, error) {
+		return url.Parse("http://user:secret@proxy.example:8080")
+	}
+	defer func() { proxyFromEnvironment = originalProxyFromEnvironment }()
+
+	var out strings.Builder
+	log.SetOutput(&out)
+	defer log.SetOutput(os.Stderr)
+
+	NewCrawler(testConfig())
+	if !strings.Contains(out.String(), "WARNING: a proxy is configured") {
+		t.Fatalf("expected a warning at start-up, got %q", out.String())
+	}
+	if strings.Contains(out.String(), "secret") {
+		t.Fatalf("the warning leaked the credentials of the proxy: %q", out.String())
 	}
 }
 

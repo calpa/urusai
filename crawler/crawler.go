@@ -47,11 +47,28 @@ type Crawler struct {
 
 // NewCrawler creates a new crawler with the given configuration.
 func NewCrawler(cfg *config.Config) *Crawler {
+	warnIfProxyConfigured()
 	return &Crawler{
 		config:             cfg,
 		httpClient:         newSecureHTTPClient(),
 		transientBlacklist: newTransientBlacklist(transientBlacklistMaxLen, transientBlacklistTTL),
 	}
+}
+
+// warnIfProxyConfigured states once, at start-up, what the secure client does
+// when a proxy is configured, so that nobody has to read a failed request to
+// find out. The check at request time remains the authority: it honors
+// NO_PROXY, which this one look cannot.
+func warnIfProxyConfigured() {
+	probe := &http.Request{URL: &url.URL{Scheme: "https", Host: "example.com"}}
+	proxyURL, err := proxyFromEnvironment(probe)
+	if err != nil || proxyURL == nil {
+		return
+	}
+	log.Printf("WARNING: a proxy is configured (%s://%s). urusai does not send requests through a proxy, "+
+		"because a proxy resolves host names itself and the public-address policy could be bypassed. "+
+		"Every request to a host the proxy covers will fail. Unset HTTP_PROXY and HTTPS_PROXY to crawl.",
+		proxyURL.Scheme, proxyURL.Host)
 }
 
 func newSecureHTTPClient() *http.Client {

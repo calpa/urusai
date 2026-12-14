@@ -156,6 +156,16 @@ Urusai comes with a built-in default configuration, but you can also provide you
 }
 ```
 
+## 🛡️ Network policy
+
+Urusai talks only to public addresses, and crawls only pages:
+
+- **Public addresses only.** Loopback, private, link-local, carrier-grade NAT, multicast, documentation and other non-routable ranges are refused, for IPv4 and IPv6. A host name is resolved, checked and dialed in one step, so it cannot answer with a safe address first and a private one after.
+- **No proxies.** A configured `HTTP_PROXY` or `HTTPS_PROXY` makes urusai refuse every request to a host the proxy covers, with a warning at start-up. A proxy resolves names itself, so it could not enforce the rule above. Unset the variables to crawl.
+- **HTML pages only.** A response that is not `text/html` or `application/xhtml+xml`, or whose status is not 2xx, is an error and is not crawled.
+- **Pacing.** Every attempt is followed by a pause. Failures back off exponentially up to 10 minutes and honor `Retry-After` up to 15 minutes, so a broken or rate-limiting site is not flooded.
+- **Ports are allowed.** A root URL or a link may carry a port, as in `http://example.com:8080`.
+
 ## 👨‍💻 For Developers
 
 ### 🛠️ Development
