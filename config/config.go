@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+
+	"github.com/calpa/urusai/internal/netpolicy"
 )
 
 //go:embed default_config.json
@@ -47,6 +49,11 @@ func (c *Config) Validate() error {
 	}
 	if len(c.RootURLs) == 0 {
 		return fmt.Errorf("config: root_urls must not be empty")
+	}
+	for i, rootURL := range c.RootURLs {
+		if err := netpolicy.ValidateHTTPURL(rootURL); err != nil {
+			return fmt.Errorf("config: root_urls[%d] is invalid: %w", i, err)
+		}
 	}
 	if len(c.UserAgents) == 0 {
 		return fmt.Errorf("config: user_agents must not be empty")
