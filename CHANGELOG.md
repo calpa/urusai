@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
 ### Security
 
 - **Outbound crawling policy** — Requests go only to public unicast addresses, for IPv4 and IPv6. A host name is resolved, checked and dialed in one step, which closes the DNS-rebinding route to internal services; redirects are checked the same way. A configured `HTTP_PROXY` or `HTTPS_PROXY` now fails closed, with a warning at start-up (PR #32)
@@ -53,4 +55,5 @@ All notable changes to this project will be documented in this file.
 
 [v1.1.0]: https://github.com/calpa/urusai/compare/v1.0.3...v1.1.0
 [v1.1.1]: https://github.com/calpa/urusai/compare/v1.1.0...v1.1.1
-[Unreleased]: https://github.com/calpa/urusai/compare/v1.1.1...HEAD
+[v1.2.0]: https://github.com/calpa/urusai/compare/v1.1.1...v1.2.0
+[Unreleased]: https://github.com/calpa/urusai/compare/v1.2.0...HEAD
