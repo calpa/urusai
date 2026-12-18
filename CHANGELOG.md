@@ -53,7 +53,7 @@ All notable changes to this project will be documented in this file.
 - **Code quality sweep** — `math/rand/v2`, blacklist map for O(1) lookup, updated user agents (2025-era), `--version` flag with ldflags injection ([#11], PR #19)
 - **Module import paths** — Fixed to use `github.com/calpa/urusai` consistently
 
-[v1.1.0]: https://github.com/calpa/urusai/compare/v1.0.3...v1.1.0
-[v1.1.1]: https://github.com/calpa/urusai/compare/v1.1.0...v1.1.1
-[v1.2.0]: https://github.com/calpa/urusai/compare/v1.1.1...v1.2.0
+[1.1.0]: https://github.com/calpa/urusai/compare/v1.0.3...v1.1.0
+[1.1.1]: https://github.com/calpa/urusai/compare/v1.1.0...v1.1.1
+[1.2.0]: https://github.com/calpa/urusai/compare/v1.1.1...v1.2.0
 [Unreleased]: https://github.com/calpa/urusai/compare/v1.2.0...HEAD
